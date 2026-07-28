@@ -7,16 +7,18 @@
             </template>
             <el-form :model="baseForm" label-width="160px" class="max-w-[640px]">
                 <el-form-item label="每日签到获得积分">
-                    <el-input-number
-                        v-model="baseForm.daily_points"
-                        :min="0"
-                        :step="10"
-                        controls-position="right"
-                        class="!w-[220px] daily-points"
-                    />
-                    <span class="ml-3 text-gray-400 text-xs"
-                        >用户每日首次签到即可获得该数量积分</span
-                    >
+                    <div class="flex flex-col">
+                        <el-input-number
+                            v-model="baseForm.daily_points"
+                            :min="0"
+                            :step="10"
+                            controls-position="right"
+                            class="!w-[220px] daily-points"
+                        />
+                        <span class="text-gray-400 text-xs mt-2 leading-5"
+                            >用户每日首次签到即可获得该数量积分</span
+                        >
+                    </div>
                 </el-form-item>
                 <el-form-item>
                     <el-button type="primary" :loading="baseSaving" @click="saveBase">
