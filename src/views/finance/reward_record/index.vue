@@ -495,27 +495,30 @@ const pager = reactive({ page: 1, size: 20 })
 
 const filteredRewardList = computed(() => {
     const kw = rewardQuery.user_info.trim()
-    return mockRewardList.filter((row) => {
-        if (rewardQuery.store_name && row.store_name !== rewardQuery.store_name) return false
-        if (rewardQuery.dm_name && !row.dm_name.includes(rewardQuery.dm_name.trim())) return false
-        if (
-            rewardQuery.period !== '' &&
-            rewardQuery.period !== null &&
-            rewardQuery.period !== undefined &&
-            row.period !== Number(rewardQuery.period)
-        )
-            return false
-        if (kw) {
-            const hit =
-                row.nickname.includes(kw) ||
-                String(row.user_id) === kw ||
-                String(row.user_id).includes(kw)
-            if (!hit) return false
-        }
-        if (rewardQuery.start_time && row.create_time < rewardQuery.start_time) return false
-        if (rewardQuery.end_time && row.create_time > rewardQuery.end_time) return false
-        return true
-    })
+    return mockRewardList
+        .filter((row) => {
+            if (rewardQuery.store_name && row.store_name !== rewardQuery.store_name) return false
+            if (rewardQuery.dm_name && !row.dm_name.includes(rewardQuery.dm_name.trim()))
+                return false
+            if (
+                rewardQuery.period !== '' &&
+                rewardQuery.period !== null &&
+                rewardQuery.period !== undefined &&
+                row.period !== Number(rewardQuery.period)
+            )
+                return false
+            if (kw) {
+                const hit =
+                    row.nickname.includes(kw) ||
+                    String(row.user_id) === kw ||
+                    String(row.user_id).includes(kw)
+                if (!hit) return false
+            }
+            if (rewardQuery.start_time && row.create_time < rewardQuery.start_time) return false
+            if (rewardQuery.end_time && row.create_time > rewardQuery.end_time) return false
+            return true
+        })
+        .sort((a, b) => b.create_time.localeCompare(a.create_time))
 })
 
 const pagedRewardList = computed(() => {

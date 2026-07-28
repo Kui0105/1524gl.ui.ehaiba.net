@@ -425,26 +425,28 @@ const pager = reactive({ page: 1, size: 20 })
 
 const filteredRechargeList = computed(() => {
     const kw = rechargeQuery.user_info.trim()
-    return mockRechargeList.filter((row) => {
-        if (kw) {
-            const hit =
-                row.nickname.includes(kw) ||
-                String(row.user_id) === kw ||
-                String(row.user_id).includes(kw)
-            if (!hit) return false
-        }
-        if (
-            rechargeQuery.status !== '' &&
-            rechargeQuery.status !== null &&
-            rechargeQuery.status !== undefined &&
-            row.status !== Number(rechargeQuery.status)
-        ) {
-            return false
-        }
-        if (rechargeQuery.start_time && row.pay_time < rechargeQuery.start_time) return false
-        if (rechargeQuery.end_time && row.pay_time > rechargeQuery.end_time) return false
-        return true
-    })
+    return mockRechargeList
+        .filter((row) => {
+            if (kw) {
+                const hit =
+                    row.nickname.includes(kw) ||
+                    String(row.user_id) === kw ||
+                    String(row.user_id).includes(kw)
+                if (!hit) return false
+            }
+            if (
+                rechargeQuery.status !== '' &&
+                rechargeQuery.status !== null &&
+                rechargeQuery.status !== undefined &&
+                row.status !== Number(rechargeQuery.status)
+            ) {
+                return false
+            }
+            if (rechargeQuery.start_time && row.pay_time < rechargeQuery.start_time) return false
+            if (rechargeQuery.end_time && row.pay_time > rechargeQuery.end_time) return false
+            return true
+        })
+        .sort((a, b) => b.pay_time.localeCompare(a.pay_time))
 })
 
 const pagedRechargeList = computed(() => {
