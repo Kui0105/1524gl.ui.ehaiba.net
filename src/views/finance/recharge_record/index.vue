@@ -138,23 +138,6 @@
                 />
             </div>
         </el-card>
-
-        <!-- ================== 规则说明 ================== -->
-        <el-card class="!border-none mt-4" shadow="never">
-            <template #header>
-                <span class="card-title">规则说明</span>
-            </template>
-            <el-table :data="ruleList" border>
-                <el-table-column
-                    label="规则"
-                    prop="rule"
-                    width="200"
-                    align="left"
-                    header-align="left"
-                />
-                <el-table-column label="说明" prop="desc" align="left" header-align="left" />
-            </el-table>
-        </el-card>
     </div>
 </template>
 
@@ -553,26 +536,6 @@ const exportRecharge = () => {
         exporting.value = false
     }
 }
-
-// ========== 规则说明 ==========
-const ruleList = [
-    {
-        rule: '列表数据',
-        desc: '分页展示，每页展示 20 条充值记录'
-    },
-    {
-        rule: '卡片数据',
-        desc: '按用户和充值时间筛选后展示充值金额统计数据'
-    },
-    {
-        rule: '数据导出',
-        desc: '导出文件为 Excel 格式（CSV + BOM，避免中文乱码）'
-    },
-    {
-        rule: '充值状态',
-        desc: '待支付、已支付、已到账、已关闭'
-    }
-]
 </script>
 
 <style lang="scss" scoped>

@@ -161,23 +161,6 @@
                 />
             </div>
         </el-card>
-
-        <!-- ================== 规则说明 ================== -->
-        <el-card class="!border-none mt-4" shadow="never">
-            <template #header>
-                <span class="card-title">规则说明</span>
-            </template>
-            <el-table :data="ruleList" border>
-                <el-table-column
-                    label="规则"
-                    prop="rule"
-                    width="200"
-                    align="left"
-                    header-align="left"
-                />
-                <el-table-column label="说明" prop="desc" align="left" header-align="left" />
-            </el-table>
-        </el-card>
     </div>
 </template>
 
@@ -606,26 +589,6 @@ const exportReward = () => {
         exporting.value = false
     }
 }
-
-// ========== 规则说明 ==========
-const ruleList = [
-    {
-        rule: '列表数据',
-        desc: '分页展示，每页展示 20 条打赏记录'
-    },
-    {
-        rule: '卡片数据',
-        desc: '统计今日、本月及累计打赏积分与累计打赏笔数'
-    },
-    {
-        rule: '数据筛选',
-        desc: '支持按门店、DM 名称关键词及期数组合筛选'
-    },
-    {
-        rule: '数据导出',
-        desc: '导出文件为 Excel 格式（CSV + BOM，避免中文乱码）'
-    }
-]
 </script>
 
 <style lang="scss" scoped>
