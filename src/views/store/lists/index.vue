@@ -12,11 +12,12 @@
                     />
                 </el-form-item>
                 <el-form-item label="省市区">
-                    <el-input
+                    <el-cascader
                         v-model="storeQuery.region"
+                        :options="regionOptions"
                         placeholder="省/市/区"
                         clearable
-                        class="!w-[160px]"
+                        class="!w-[240px]"
                     />
                 </el-form-item>
                 <el-form-item label="联系人">
@@ -71,6 +72,16 @@
                     header-align="left"
                 />
                 <el-table-column
+                    label="所在地区"
+                    min-width="160"
+                    align="left"
+                    header-align="left"
+                >
+                    <template #default="{ row }">
+                        {{ regionLabel(row.region) || '-' }}
+                    </template>
+                </el-table-column>
+                <el-table-column
                     label="联系地址"
                     prop="address"
                     min-width="220"
@@ -123,7 +134,7 @@
                 <el-pagination
                     v-model:current-page="pager.page"
                     :page-size="pager.size"
-                    :total="mockStoreList.length"
+                    :total="filteredStores.length"
                     layout="total, prev, pager, next"
                     background
                     small
@@ -149,7 +160,13 @@
                     <el-input v-model="form.mobile" placeholder="请输入联系电话" />
                 </el-form-item>
                 <el-form-item label="省市区" prop="region">
-                    <el-input v-model="form.region" placeholder="省/市/区" />
+                    <el-cascader
+                        v-model="form.region"
+                        :options="regionOptions"
+                        placeholder="请选择 省 / 市 / 区"
+                        clearable
+                        class="!w-full"
+                    />
                 </el-form-item>
                 <el-form-item label="详细地址" prop="address">
                     <el-input
@@ -291,6 +308,19 @@
 import { computed, reactive, ref } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { regionData, codeToText } from 'element-china-area-data'
+
+// 全国省/市/区三级联动数据源（element-china-area-data）
+const regionOptions = regionData
+// 级联选择器返回的是编码数组，这里转成可读文本；
+// 直辖市多一层「市辖区」、部分省份有「县」占位节点，过滤掉更干净。
+const regionLabel = (codes?: string[]): string => {
+    if (!Array.isArray(codes) || !codes.length) return ''
+    return codes
+        .map((c) => codeToText[c])
+        .filter((t) => t && t !== '市辖区' && t !== '县')
+        .join(' / ')
+}
 
 // ========== Mock 门店数据 ==========
 const mockStoreList = reactive<any[]>([
@@ -299,7 +329,7 @@ const mockStoreList = reactive<any[]>([
         name: '星辰咖啡 · 五道口店',
         contact: '张经理',
         mobile: '13800138001',
-        region: '北京市/海淀区/五道口',
+        region: ['11', '1101', '110108'],
         address: '北京市海淀区五道口华清嘉园 23 号底商',
         coord_lng: '116.336740',
         coord_lat: '39.992840',
@@ -317,7 +347,7 @@ const mockStoreList = reactive<any[]>([
         name: '云端音乐 · 国贸店',
         contact: '李店长',
         mobile: '13900139002',
-        region: '北京市/朝阳区/国贸',
+        region: ['11', '1101', '110105'],
         address: '北京市朝阳区国贸 CBD 万达广场 4 层',
         coord_lng: '116.461200',
         coord_lat: '39.914820',
@@ -334,7 +364,7 @@ const mockStoreList = reactive<any[]>([
         name: '次元空间 · 中关村店',
         contact: '王主管',
         mobile: '13700137003',
-        region: '北京市/海淀区/中关村',
+        region: ['11', '1101', '110108'],
         address: '北京市海淀区中关村大街 5 号 E 世界 2 层',
         coord_lng: '116.310820',
         coord_lat: '39.984720',
@@ -349,7 +379,7 @@ const mockStoreList = reactive<any[]>([
         name: '微醺酒馆 · 三里屯店',
         contact: '赵老板',
         mobile: '13600136004',
-        region: '北京市/朝阳区/三里屯',
+        region: ['11', '1101', '110105'],
         address: '北京市朝阳区三里屯太古里南区 N3-32',
         coord_lng: '116.453720',
         coord_lat: '39.936820',
@@ -366,7 +396,7 @@ const mockStoreList = reactive<any[]>([
         name: '星空 KTV · 西直门店',
         contact: '陈店长',
         mobile: '13500135005',
-        region: '北京市/西城区/西直门',
+        region: ['11', '1101', '110102'],
         address: '北京市西城区西直门外大街凯德 MALL 6 层',
         coord_lng: '116.355820',
         coord_lat: '39.943620',
@@ -383,7 +413,7 @@ const mockStoreList = reactive<any[]>([
 // ========== 顶部筛选 ==========
 const storeQuery = reactive({
     keyword: '',
-    region: '',
+    region: [] as string[],
     contact: '',
     start_time: '',
     end_time: ''
@@ -391,15 +421,31 @@ const storeQuery = reactive({
 
 const resetQuery = () => {
     storeQuery.keyword = ''
-    storeQuery.region = ''
+    storeQuery.region = []
     storeQuery.contact = ''
     storeQuery.start_time = ''
     storeQuery.end_time = ''
 }
 
 const refresh = () => {
-    // mock：仅示意接接口时的过滤动作
+    pager.page = 1
 }
+
+// 按筛选条件过滤（mock 前端过滤，真实接入时改为接口参数）
+const filteredStores = computed(() => {
+    const kw = storeQuery.keyword.trim()
+    const region = storeQuery.region
+    const contact = storeQuery.contact.trim()
+    return mockStoreList.filter((s) => {
+        if (kw && !s.name.includes(kw)) return false
+        if (contact && !s.contact.includes(contact)) return false
+        if (Array.isArray(region) && region.length) {
+            const storeRegion = (s.region || []).join('/')
+            if (!storeRegion.startsWith(region.join('/'))) return false
+        }
+        return true
+    })
+})
 
 // ========== 分页 ==========
 const pager = reactive({ page: 1, size: 20 })
@@ -407,7 +453,7 @@ const loading = ref(false)
 
 const pagedStores = computed(() => {
     const start = (pager.page - 1) * pager.size
-    return mockStoreList.slice(start, start + pager.size)
+    return filteredStores.value.slice(start, start + pager.size)
 })
 
 // ========== 新增/编辑门店 ==========
@@ -419,7 +465,7 @@ const form = reactive<any>({
     name: '',
     contact: '',
     mobile: '',
-    region: '',
+    region: [] as string[],
     address: '',
     keyword_map: '',
     coord_lng: '',
@@ -433,7 +479,7 @@ const formRules: FormRules = {
     name: [{ required: true, message: '请输入门店名称', trigger: 'blur' }],
     contact: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
     mobile: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
-    region: [{ required: true, message: '请输入省市区', trigger: 'blur' }],
+    region: [{ required: true, message: '请选择省市区', trigger: 'change' }],
     address: [{ required: true, message: '请输入详细地址', trigger: 'blur' }]
 }
 
@@ -443,7 +489,7 @@ const resetForm = () => {
         name: '',
         contact: '',
         mobile: '',
-        region: '',
+        region: [] as string[],
         address: '',
         keyword_map: '',
         coord_lng: '',
