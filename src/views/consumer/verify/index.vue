@@ -62,7 +62,7 @@
                 />
                 <el-table-column label="手机号码" prop="mobile" min-width="120" align="left" header-align="left" />
                 <el-table-column
-                    label="真实性名"
+                    label="真实姓名"
                     prop="real_name"
                     min-width="120"
                     align="left"

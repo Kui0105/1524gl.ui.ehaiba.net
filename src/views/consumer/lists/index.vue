@@ -192,7 +192,7 @@
                     <el-descriptions-item label="微信号">
                         {{ currentUser.wechat || '-' }}
                     </el-descriptions-item>
-                    <el-descriptions-item label="真实性名">
+                    <el-descriptions-item label="真实姓名">
                         {{ currentUser.real_name || '-' }}
                     </el-descriptions-item>
                     <el-descriptions-item label="身份证号码">
