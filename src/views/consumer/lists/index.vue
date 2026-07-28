@@ -156,22 +156,18 @@
                     <el-descriptions-item label="手机号码">
                         {{ currentUser.mobile }}
                     </el-descriptions-item>
-                    <el-descriptions-item label="积分余额">
-                        <el-input-number
-                            v-model="currentUser.integral"
-                            :min="0"
-                            controls-position="right"
-                            class="!w-[140px]"
-                        />
-                        <el-button
-                            class="ml-2"
-                            type="primary"
-                            size="small"
-                            @click="adjustIntegral(currentUser)"
-                        >
-                            调整
-                        </el-button>
-                    </el-descriptions-item>
+                <el-descriptions-item label="积分余额">
+                    {{ currentUser.integral }}
+                    <el-button
+                        class="ml-2"
+                        type="primary"
+                        link
+                        size="small"
+                        @click="openDeduct"
+                    >
+                        扣减积分
+                    </el-button>
+                </el-descriptions-item>
                     <el-descriptions-item label="累计打赏">
                         {{ currentUser.total_reward }}
                     </el-descriptions-item>
@@ -302,6 +298,39 @@
                         </div>
                     </el-tab-pane>
                 </el-tabs>
+            </template>
+        </el-dialog>
+
+        <!-- ================== 扣减积分弹窗 ================== -->
+        <el-dialog
+            v-model="deductVisible"
+            title="扣减积分"
+            width="420px"
+            destroy-on-close
+        >
+            <el-form label-width="80px">
+                <el-form-item label="当前积分">
+                    <span class="text-base">{{ currentUser?.integral }}</span>
+                </el-form-item>
+                <el-form-item label="扣减数量" required>
+                    <el-input-number
+                        v-model="deductAmount"
+                        :min="1"
+                        :max="currentUser?.integral || 0"
+                        controls-position="right"
+                    />
+                </el-form-item>
+                <el-form-item label="扣减后">
+                    <span class="text-base">
+                        {{ (currentUser?.integral || 0) - deductAmount }}
+                    </span>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="deductVisible = false">取消</el-button>
+                <el-button type="primary" @click="submitDeduct">
+                    确认扣减
+                </el-button>
             </template>
         </el-dialog>
     </div>
@@ -600,8 +629,34 @@ const openUserDetail = (row: any) => {
     detailVisible.value = true
 }
 
-const adjustIntegral = (row: any) => {
-    ElMessage.success(`已将 ${row.nickname} 的积分余额调整为 ${row.integral}`)
+// ========== 扣减积分弹窗（仅能减少，不可增加） ==========
+const deductVisible = ref(false)
+const deductAmount = ref(1)
+
+const openDeduct = () => {
+    if (!currentUser.value) return
+    if (currentUser.value.integral <= 0) {
+        ElMessage.warning('该用户积分已为 0，无法扣减')
+        return
+    }
+    deductAmount.value = 1
+    deductVisible.value = true
+}
+
+const submitDeduct = () => {
+    if (!currentUser.value) return
+    const max = currentUser.value.integral
+    // 扣减数量只能在 1 ~ 当前余额 之间，从设计上杜绝「增加」积分
+    if (deductAmount.value < 1 || deductAmount.value > max) {
+        ElMessage.warning(`扣减数量需在 1 ~ ${max} 之间`)
+        return
+    }
+    const idx = mockUserList.findIndex((u) => u.id === currentUser.value.id)
+    if (idx >= 0) mockUserList[idx].integral -= deductAmount.value
+    currentUser.value.integral -= deductAmount.value
+    ElMessage.success(`已扣减 ${deductAmount.value} 积分`)
+    deductVisible.value = false
+    getUserLists()
 }
 
 const toggleUserStatus = (row: any) => {
