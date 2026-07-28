@@ -12,7 +12,7 @@
                         :min="0"
                         :step="10"
                         controls-position="right"
-                        class="!w-[220px]"
+                        class="!w-[220px] daily-points"
                     />
                     <span class="ml-3 text-gray-400 text-xs"
                         >用户每日首次签到即可获得该数量积分</span
@@ -62,7 +62,7 @@
                 </el-table-column>
             </el-table>
             <div class="mt-3 text-xs text-gray-400">
-                配置连续签到奖励档位，用户连续签到达到对应天数即可获得额外积分（每个档位只可完成一次）。
+                配置连续签到奖励档位：用户连续签到达到对应天数即可获得额外积分，奖励可重复领取（按周期循环生效），且多个档位奖励可叠加获得。
             </div>
         </el-card>
 
@@ -258,7 +258,8 @@ const confirmDelete = () => {
 }
 
 const ruleForm = reactive({
-    content: '每日签到即可获得基础积分；连续签到达到对应天数可获得额外积分奖励，奖励仅可领取一次。'
+    content:
+        '每日签到即可获得基础积分；连续签到达到对应天数可获得额外积分奖励，奖励可重复领取（每个周期循环生效），多个档位奖励叠加发放。'
 })
 const ruleSaving = ref(false)
 const saveRule = () => {
@@ -280,5 +281,8 @@ onMounted(() => {
 }
 .card-title {
     @apply text-base font-medium;
+}
+:deep(.daily-points .el-input__inner) {
+    text-align: left;
 }
 </style>
