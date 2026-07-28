@@ -2,9 +2,6 @@
     <div>
         <!-- ================== 实名认证 ================== -->
         <el-card class="!border-none" shadow="never">
-            <template #header>
-                <span class="card-title">实名认证</span>
-            </template>
             <el-form class="mb-[-16px]" :model="verifyQuery" :inline="true">
                 <el-form-item class="w-[280px]" label="用户昵称">
                     <el-input

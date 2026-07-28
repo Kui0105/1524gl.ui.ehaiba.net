@@ -2,9 +2,6 @@
     <div class="signin-record">
         <!-- ================== 顶部筛选 ================== -->
         <el-card shadow="never" class="!border-none">
-            <template #header>
-                <span class="card-title">筛选条件</span>
-            </template>
             <el-form :inline="true" :model="recordQuery">
                 <el-form-item label="用户昵称/ID">
                     <el-input
