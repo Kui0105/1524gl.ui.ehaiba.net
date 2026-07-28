@@ -52,8 +52,8 @@
                 v-loading="userPager.loading"
                 :data="userPager.lists"
             >
-                <el-table-column label="用户ID" prop="id" width="90" align="center" header-align="center" />
-                <el-table-column label="用户头像" width="100" align="center" header-align="center">
+                <el-table-column label="用户ID" prop="id" min-width="80" align="right" header-align="right" />
+                <el-table-column label="用户头像" min-width="80" align="right" header-align="right">
                     <template #default="{ row }">
                         <el-avatar :src="row.avatar" :size="40" />
                     </template>
@@ -62,30 +62,32 @@
                     label="用户昵称"
                     prop="nickname"
                     min-width="120"
+                    align="right"
+                    header-align="right"
                 />
-                <el-table-column label="手机号" prop="mobile" min-width="130" />
+                <el-table-column label="手机号" prop="mobile" min-width="120" align="right" header-align="right" />
                 <el-table-column
                     label="积分余额"
                     prop="integral"
-                    width="110"
+                    min-width="100"
                     align="right"
                     header-align="right"
                 />
                 <el-table-column
                     label="累计打赏"
                     prop="total_reward"
-                    width="110"
+                    min-width="100"
                     align="right"
                     header-align="right"
                 />
                 <el-table-column
                     label="累计充值"
                     prop="total_recharge"
-                    width="120"
+                    min-width="110"
                     align="right"
                     header-align="right"
                 />
-                <el-table-column label="认证状态" width="100" align="center" header-align="center">
+                <el-table-column label="认证状态" min-width="90" align="right" header-align="right">
                     <template #default="{ row }">
                         <el-tag
                             :type="row.verify_status === 1 ? 'success' : 'info'"
@@ -96,7 +98,7 @@
                         </el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="用户状态" width="100" align="center" header-align="center">
+                <el-table-column label="用户状态" min-width="90" align="right" header-align="right">
                     <template #default="{ row }">
                         <el-tag
                             :type="row.status === 1 ? 'success' : 'danger'"
@@ -108,9 +110,11 @@
                 <el-table-column
                     label="注册时间"
                     prop="create_time"
-                    min-width="170"
+                    min-width="150"
+                    align="right"
+                    header-align="right"
                 />
-                <el-table-column label="操作" width="180" fixed="right" align="center" header-align="center">
+                <el-table-column label="操作" min-width="140" align="right" header-align="right">
                     <template #default="{ row }">
                         <el-button
                             type="primary"

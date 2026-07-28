@@ -52,23 +52,6 @@ export const constantRoutes: Array<RouteRecordRaw> = [
     {
         path: '/decoration/pc_details',
         component: () => import('@/views/decoration/pc_details.vue')
-    },
-    {
-        // 前端兜底路由：使 /consumer/verify 可直接访问。
-        // 要在侧边栏「用户管理」下显示为独立栏目，仍需在后端菜单管理新增一项：
-        // 上级=用户管理，名称=实名认证，类型=菜单，组件路径=consumer/verify，路由路径=/consumer/verify
-        path: '/consumer',
-        component: LAYOUT,
-        children: [
-            {
-                path: 'verify',
-                component: () => import('@/views/consumer/verify/index.vue'),
-                name: Symbol(),
-                meta: {
-                    title: '实名认证'
-                }
-            }
-        ]
     }
     // {
     //     path: '/dev_tools',
