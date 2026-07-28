@@ -3,14 +3,6 @@
         <!-- ================== 顶部筛选 ================== -->
         <el-card class="!border-none" shadow="never">
             <el-form class="mb-[-16px]" :model="rechargeQuery" :inline="true">
-                <el-form-item class="w-[280px]" label="门店名称">
-                    <el-input
-                        v-model="rechargeQuery.store_name"
-                        placeholder="请输入门店名称"
-                        clearable
-                        @keyup.enter="resetRechargePage"
-                    />
-                </el-form-item>
                 <el-form-item class="w-[280px]" label="用户信息">
                     <el-input
                         v-model="rechargeQuery.user_info"
@@ -50,21 +42,15 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="stat-card">
                     <div class="stat-card__label">今日充值金额（元）</div>
-                    <div class="stat-card__value">
-                        ¥ {{ kpi.today.toLocaleString() }}
-                    </div>
+                    <div class="stat-card__value">¥ {{ kpi.today.toLocaleString() }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card__label">本月充值金额（元）</div>
-                    <div class="stat-card__value">
-                        ¥ {{ kpi.month.toLocaleString() }}
-                    </div>
+                    <div class="stat-card__value">¥ {{ kpi.month.toLocaleString() }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card__label">累计充值金额（元）</div>
-                    <div class="stat-card__value">
-                        ¥ {{ kpi.total.toLocaleString() }}
-                    </div>
+                    <div class="stat-card__value">¥ {{ kpi.total.toLocaleString() }}</div>
                 </div>
             </div>
         </el-card>
@@ -74,22 +60,12 @@
             <template #header>
                 <div class="flex items-center justify-between">
                     <span class="card-title">充值记录</span>
-                    <el-button
-                        type="primary"
-                        :loading="exporting"
-                        @click="exportRecharge"
-                    >
+                    <el-button type="primary" :loading="exporting" @click="exportRecharge">
                         导出 Excel
                     </el-button>
                 </div>
             </template>
-            <el-table
-                size="large"
-                :data="pagedRechargeList"
-                v-loading="loading"
-                border
-                stripe
-            >
+            <el-table size="large" :data="pagedRechargeList" v-loading="loading" border stripe>
                 <el-table-column
                     label="订单号"
                     prop="order_sn"
@@ -118,21 +94,12 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="所属门店"
-                    prop="store_name"
-                    min-width="180"
-                    align="left"
-                    header-align="left"
-                />
-                <el-table-column
                     label="充值金额（元）"
                     min-width="130"
                     align="right"
                     header-align="right"
                 >
-                    <template #default="{ row }">
-                        ¥ {{ row.amount.toLocaleString() }}
-                    </template>
+                    <template #default="{ row }"> ¥ {{ row.amount.toLocaleString() }} </template>
                 </el-table-column>
                 <el-table-column
                     label="获得积分"
@@ -145,12 +112,7 @@
                         {{ row.points.toLocaleString() }}
                     </template>
                 </el-table-column>
-                <el-table-column
-                    label="充值状态"
-                    min-width="110"
-                    align="left"
-                    header-align="left"
-                >
+                <el-table-column label="充值状态" min-width="110" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-tag :type="rechargeStatusType(row.status)">
                             {{ rechargeStatusText(row.status) }}
@@ -190,12 +152,7 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column
-                    label="说明"
-                    prop="desc"
-                    align="left"
-                    header-align="left"
-                />
+                <el-table-column label="说明" prop="desc" align="left" header-align="left" />
             </el-table>
         </el-card>
     </div>
@@ -212,7 +169,6 @@ interface RechargeRecord {
     user_id: number
     nickname: string
     avatar: string
-    store_name: string
     amount: number
     points: number
     status: number // 0 待支付 1 已支付 2 已到账 3 已关闭
@@ -226,7 +182,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10001,
         nickname: '张小明',
         avatar: '',
-        store_name: '星辰咖啡 · 五道口店',
         amount: 100,
         points: 11000,
         status: 2,
@@ -238,7 +193,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10002,
         nickname: '李小红',
         avatar: '',
-        store_name: '云端音乐 · 国贸店',
         amount: 50,
         points: 5000,
         status: 1,
@@ -250,7 +204,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10003,
         nickname: '王大力',
         avatar: '',
-        store_name: '次元空间 · 中关村店',
         amount: 200,
         points: 23000,
         status: 2,
@@ -262,7 +215,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10004,
         nickname: '赵小芳',
         avatar: '',
-        store_name: '微醺酒馆 · 三里屯店',
         amount: 30,
         points: 3000,
         status: 0,
@@ -274,7 +226,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10005,
         nickname: '陈阿伟',
         avatar: '',
-        store_name: '星空 KTV · 西直门店',
         amount: 500,
         points: 60000,
         status: 2,
@@ -286,7 +237,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10006,
         nickname: '林晓晓',
         avatar: '',
-        store_name: '星辰咖啡 · 五道口店',
         amount: 1000,
         points: 130000,
         status: 2,
@@ -298,7 +248,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10007,
         nickname: '黄子轩',
         avatar: '',
-        store_name: '云端音乐 · 国贸店',
         amount: 30,
         points: 3000,
         status: 3,
@@ -310,7 +259,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10008,
         nickname: '吴小敏',
         avatar: '',
-        store_name: '次元空间 · 中关村店',
         amount: 50,
         points: 5000,
         status: 2,
@@ -322,7 +270,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10009,
         nickname: '周大壮',
         avatar: '',
-        store_name: '微醺酒馆 · 三里屯店',
         amount: 100,
         points: 11000,
         status: 2,
@@ -334,7 +281,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10010,
         nickname: '郑文静',
         avatar: '',
-        store_name: '星空 KTV · 西直门店',
         amount: 200,
         points: 23000,
         status: 1,
@@ -346,7 +292,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10011,
         nickname: '钱多多',
         avatar: '',
-        store_name: '星辰咖啡 · 五道口店',
         amount: 500,
         points: 60000,
         status: 2,
@@ -358,7 +303,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10012,
         nickname: '孙小美',
         avatar: '',
-        store_name: '云端音乐 · 国贸店',
         amount: 30,
         points: 3000,
         status: 2,
@@ -370,7 +314,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10013,
         nickname: '李子轩',
         avatar: '',
-        store_name: '次元空间 · 中关村店',
         amount: 100,
         points: 11000,
         status: 2,
@@ -382,7 +325,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10014,
         nickname: '徐若兰',
         avatar: '',
-        store_name: '微醺酒馆 · 三里屯店',
         amount: 1000,
         points: 130000,
         status: 2,
@@ -394,7 +336,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10015,
         nickname: '何小军',
         avatar: '',
-        store_name: '星空 KTV · 西直门店',
         amount: 50,
         points: 5000,
         status: 2,
@@ -406,7 +347,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10016,
         nickname: '范静静',
         avatar: '',
-        store_name: '星辰咖啡 · 五道口店',
         amount: 200,
         points: 23000,
         status: 2,
@@ -418,7 +358,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10001,
         nickname: '张小明',
         avatar: '',
-        store_name: '云端音乐 · 国贸店',
         amount: 500,
         points: 60000,
         status: 2,
@@ -430,7 +369,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10002,
         nickname: '李小红',
         avatar: '',
-        store_name: '次元空间 · 中关村店',
         amount: 30,
         points: 3000,
         status: 0,
@@ -442,7 +380,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10003,
         nickname: '王大力',
         avatar: '',
-        store_name: '微醺酒馆 · 三里屯店',
         amount: 100,
         points: 11000,
         status: 2,
@@ -454,7 +391,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10004,
         nickname: '赵小芳',
         avatar: '',
-        store_name: '星空 KTV · 西直门店',
         amount: 1000,
         points: 130000,
         status: 2,
@@ -466,7 +402,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10005,
         nickname: '陈阿伟',
         avatar: '',
-        store_name: '星辰咖啡 · 五道口店',
         amount: 50,
         points: 5000,
         status: 3,
@@ -478,7 +413,6 @@ const mockRechargeList: RechargeRecord[] = [
         user_id: 10006,
         nickname: '林晓晓',
         avatar: '',
-        store_name: '云端音乐 · 国贸店',
         amount: 200,
         points: 23000,
         status: 2,
@@ -488,7 +422,6 @@ const mockRechargeList: RechargeRecord[] = [
 
 // ========== 顶部筛选 ==========
 const rechargeQuery = reactive({
-    store_name: '',
     user_info: '',
     status: '' as number | '',
     start_time: '',
@@ -496,7 +429,6 @@ const rechargeQuery = reactive({
 })
 
 const resetRechargeParams = () => {
-    rechargeQuery.store_name = ''
     rechargeQuery.user_info = ''
     rechargeQuery.status = ''
     rechargeQuery.start_time = ''
@@ -510,9 +442,7 @@ const pager = reactive({ page: 1, size: 20 })
 
 const filteredRechargeList = computed(() => {
     const kw = rechargeQuery.user_info.trim()
-    const storeKw = rechargeQuery.store_name.trim()
     return mockRechargeList.filter((row) => {
-        if (storeKw && !row.store_name.includes(storeKw)) return false
         if (kw) {
             const hit =
                 row.nickname.includes(kw) ||
@@ -528,13 +458,8 @@ const filteredRechargeList = computed(() => {
         ) {
             return false
         }
-        if (
-            rechargeQuery.start_time &&
-            row.pay_time < rechargeQuery.start_time
-        )
-            return false
-        if (rechargeQuery.end_time && row.pay_time > rechargeQuery.end_time)
-            return false
+        if (rechargeQuery.start_time && row.pay_time < rechargeQuery.start_time) return false
+        if (rechargeQuery.end_time && row.pay_time > rechargeQuery.end_time) return false
         return true
     })
 })
@@ -569,9 +494,7 @@ const kpi = computed(() => {
 const rechargeStatusText = (status: number) =>
     ['待支付', '已支付', '已到账', '已关闭'][status] || '未知'
 
-const rechargeStatusType = (
-    status: number
-): 'warning' | 'success' | 'primary' | 'info' => {
+const rechargeStatusType = (status: number): 'warning' | 'success' | 'primary' | 'info' => {
     const map: Record<number, 'warning' | 'success' | 'primary' | 'info'> = {
         0: 'warning',
         1: 'primary',
@@ -595,7 +518,6 @@ const exportRecharge = () => {
             '订单号',
             '用户ID',
             '用户昵称',
-            '所属门店',
             '充值金额',
             '获得积分',
             '充值状态',
@@ -608,7 +530,6 @@ const exportRecharge = () => {
                     `"${row.order_sn}"`,
                     row.user_id,
                     `"${row.nickname}"`,
-                    `"${row.store_name}"`,
                     row.amount,
                     row.points,
                     `"${rechargeStatusText(row.status)}"`,
@@ -641,7 +562,7 @@ const ruleList = [
     },
     {
         rule: '卡片数据',
-        desc: '可根据门店名称、用户、单项联动统计数据'
+        desc: '按用户和充值时间筛选后展示充值金额统计数据'
     },
     {
         rule: '数据导出',

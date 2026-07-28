@@ -58,13 +58,7 @@
                 class="mb-4"
             />
 
-            <el-table
-                size="large"
-                :data="pagedTierList"
-                v-loading="loading"
-                border
-                stripe
-            >
+            <el-table size="large" :data="pagedTierList" v-loading="loading" border stripe>
                 <el-table-column
                     type="index"
                     label="序号"
@@ -86,9 +80,7 @@
                     align="right"
                     header-align="right"
                 >
-                    <template #default="{ row }">
-                        ¥ {{ row.amount.toLocaleString() }}
-                    </template>
+                    <template #default="{ row }"> ¥ {{ row.amount.toLocaleString() }} </template>
                 </el-table-column>
                 <el-table-column
                     label="获得积分"
@@ -112,9 +104,7 @@
                         <el-button type="primary" link @click="openEditDialog(row)">
                             编辑
                         </el-button>
-                        <el-button type="danger" link @click="confirmDelete(row)">
-                            删除
-                        </el-button>
+                        <el-button type="danger" link @click="confirmDelete(row)"> 删除 </el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -131,28 +121,6 @@
             </div>
         </el-card>
 
-        <!-- ================== 规则说明 ================== -->
-        <el-card shadow="never" class="!border-none mt-4">
-            <template #header>
-                <span class="card-title">规则说明</span>
-            </template>
-            <el-table :data="ruleList" border>
-                <el-table-column
-                    label="规则"
-                    prop="rule"
-                    width="200"
-                    align="left"
-                    header-align="left"
-                />
-                <el-table-column
-                    label="说明"
-                    prop="desc"
-                    align="left"
-                    header-align="left"
-                />
-            </el-table>
-        </el-card>
-
         <!-- ================== 新增/编辑档位弹窗 ================== -->
         <el-dialog
             v-model="tierDialogVisible"
@@ -161,12 +129,7 @@
             destroy-on-close
             append-to-body
         >
-            <el-form
-                ref="tierFormRef"
-                :model="tierForm"
-                :rules="tierFormRules"
-                label-width="100px"
-            >
+            <el-form ref="tierFormRef" :model="tierForm" :rules="tierFormRules" label-width="120px">
                 <el-form-item label="档位名称" prop="name">
                     <el-input
                         v-model="tierForm.name"
@@ -175,7 +138,7 @@
                         show-word-limit
                     />
                 </el-form-item>
-                <el-form-item label="充值金额（元）" prop="amount">
+                <el-form-item class="nowrap-form-label" label="充值金额（元）" prop="amount">
                     <el-input-number
                         v-model="tierForm.amount"
                         :min="1"
@@ -296,10 +259,7 @@ const submitTierForm = async () => {
     await tierFormRef.value.validate(async (valid) => {
         if (!valid) return
         if (tierDialogMode.value === 'create') {
-            const maxId = tierList.value.reduce(
-                (m, x) => (x.id > m ? x.id : m),
-                0
-            )
+            const maxId = tierList.value.reduce((m, x) => (x.id > m ? x.id : m), 0)
             tierList.value.push({
                 id: maxId + 1,
                 name: tierForm.name.trim(),
@@ -325,11 +285,9 @@ const submitTierForm = async () => {
 
 // ========== 删除档位（带二次确认） ==========
 const confirmDelete = (row: RechargeTier) => {
-    ElMessageBox.confirm(
-        `确认删除档位「${row.name}」？删除后不可恢复，请谨慎操作。`,
-        '删除提示',
-        { type: 'warning' }
-    )
+    ElMessageBox.confirm(`确认删除档位「${row.name}」？删除后不可恢复，请谨慎操作。`, '删除提示', {
+        type: 'warning'
+    })
         .then(() => {
             const idx = tierList.value.findIndex((x) => x.id === row.id)
             if (idx >= 0) {
@@ -339,30 +297,14 @@ const confirmDelete = (row: RechargeTier) => {
         })
         .catch(() => {})
 }
-
-// ========== 规则说明 ==========
-const ruleList = [
-    {
-        rule: '充值开关',
-        desc: '开启则用户可正常使用充值功能充值积分，关闭则无法进行充值，隐藏前端充值按钮'
-    },
-    {
-        rule: '兑换比例',
-        desc: '自定义充值比例填写，如 1元:100积分，填写框填写积分数量'
-    },
-    {
-        rule: '充值档位',
-        desc: '列表展示档位名称、充值金额、获得积分、操作；新增/编辑输入档位名称、充值金额、获得积分'
-    },
-    {
-        rule: '删除',
-        desc: '弹窗提示防止误操作，删除所选数据，删除后不可恢复'
-    }
-]
 </script>
 
 <style lang="scss" scoped>
 .form-tips {
     @apply text-xs text-gray-400 mt-1;
+}
+
+:deep(.nowrap-form-label .el-form-item__label) {
+    white-space: nowrap;
 }
 </style>

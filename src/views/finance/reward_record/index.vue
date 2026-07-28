@@ -20,30 +20,16 @@
                         class="!w-[200px]"
                         @change="onStoreChange"
                     >
-                        <el-option
-                            v-for="s in storeOptions"
-                            :key="s"
-                            :label="s"
-                            :value="s"
-                        />
+                        <el-option v-for="s in storeOptions" :key="s" :label="s" :value="s" />
                     </el-select>
                 </el-form-item>
                 <el-form-item class="w-[280px]" label="DM 名称">
-                    <el-select
+                    <el-input
                         v-model="rewardQuery.dm_name"
                         clearable
-                        filterable
-                        placeholder="全部 DM"
-                        class="!w-[200px]"
-                        :disabled="!rewardQuery.store_name"
-                    >
-                        <el-option
-                            v-for="d in dmOptions"
-                            :key="d"
-                            :label="d"
-                            :value="d"
-                        />
-                    </el-select>
+                        placeholder="请输入 DM 名称"
+                        @keyup.enter="resetRewardPage"
+                    />
                 </el-form-item>
                 <el-form-item label="期数">
                     <el-select
@@ -77,22 +63,16 @@
         <el-card class="!border-none mt-4" shadow="never">
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 <div class="stat-card">
-                    <div class="stat-card__label">今日打赏总额（元）</div>
-                    <div class="stat-card__value">
-                        ¥ {{ kpi.todayAmount.toLocaleString() }}
-                    </div>
+                    <div class="stat-card__label">今日打赏总积分</div>
+                    <div class="stat-card__value">{{ kpi.todayPoints.toLocaleString() }} 积分</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-card__label">本月打赏总额（元）</div>
-                    <div class="stat-card__value">
-                        ¥ {{ kpi.monthAmount.toLocaleString() }}
-                    </div>
+                    <div class="stat-card__label">本月打赏总积分</div>
+                    <div class="stat-card__value">{{ kpi.monthPoints.toLocaleString() }} 积分</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card__label">累计打赏积分总额</div>
-                    <div class="stat-card__value">
-                        {{ kpi.totalPoints.toLocaleString() }}
-                    </div>
+                    <div class="stat-card__value">{{ kpi.totalPoints.toLocaleString() }} 积分</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-card__label">累计打赏笔数</div>
@@ -108,22 +88,12 @@
             <template #header>
                 <div class="flex items-center justify-between">
                     <span class="card-title">打赏记录</span>
-                    <el-button
-                        type="primary"
-                        :loading="exporting"
-                        @click="exportReward"
-                    >
+                    <el-button type="primary" :loading="exporting" @click="exportReward">
                         导出 Excel
                     </el-button>
                 </div>
             </template>
-            <el-table
-                size="large"
-                :data="pagedRewardList"
-                v-loading="loading"
-                border
-                stripe
-            >
+            <el-table size="large" :data="pagedRewardList" v-loading="loading" border stripe>
                 <el-table-column
                     label="用户 ID/昵称"
                     min-width="180"
@@ -158,12 +128,7 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column
-                    label="期数"
-                    min-width="100"
-                    align="center"
-                    header-align="center"
-                >
+                <el-table-column label="期数" min-width="100" align="center" header-align="center">
                     <template #default="{ row }"> 第 {{ row.period }} 期 </template>
                 </el-table-column>
                 <el-table-column
@@ -210,12 +175,7 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column
-                    label="说明"
-                    prop="desc"
-                    align="left"
-                    header-align="left"
-                />
+                <el-table-column label="说明" prop="desc" align="left" header-align="left" />
             </el-table>
         </el-card>
     </div>
@@ -507,21 +467,7 @@ const mockRewardList: RewardRecord[] = [
 ]
 
 // ========== 联动筛选项 ==========
-const storeOptions = computed(() =>
-    Array.from(new Set(mockRewardList.map((r) => r.store_name)))
-)
-
-const dmOptions = computed(() => {
-    const store = rewardQuery.store_name
-    if (!store) return []
-    return Array.from(
-        new Set(
-            mockRewardList
-                .filter((r) => r.store_name === store)
-                .map((r) => r.dm_name)
-        )
-    )
-})
+const storeOptions = computed(() => Array.from(new Set(mockRewardList.map((r) => r.store_name))))
 
 const periodOptions = computed(() => {
     let pool = mockRewardList
@@ -529,14 +475,14 @@ const periodOptions = computed(() => {
         pool = pool.filter((r) => r.store_name === rewardQuery.store_name)
     }
     if (rewardQuery.dm_name) {
-        pool = pool.filter((r) => r.dm_name === rewardQuery.dm_name)
+        const dmKeyword = rewardQuery.dm_name.trim()
+        pool = pool.filter((r) => r.dm_name.includes(dmKeyword))
     }
     return Array.from(new Set(pool.map((r) => r.period))).sort((a, b) => a - b)
 })
 
 const onStoreChange = () => {
-    // 切换门店时清空 DM 与期数，避免数据矛盾
-    rewardQuery.dm_name = ''
+    // 切换门店时重置期数，DM 名称可继续作为填写条件组合查询
     rewardQuery.period = ''
 }
 
@@ -567,10 +513,8 @@ const pager = reactive({ page: 1, size: 20 })
 const filteredRewardList = computed(() => {
     const kw = rewardQuery.user_info.trim()
     return mockRewardList.filter((row) => {
-        if (rewardQuery.store_name && row.store_name !== rewardQuery.store_name)
-            return false
-        if (rewardQuery.dm_name && row.dm_name !== rewardQuery.dm_name)
-            return false
+        if (rewardQuery.store_name && row.store_name !== rewardQuery.store_name) return false
+        if (rewardQuery.dm_name && !row.dm_name.includes(rewardQuery.dm_name.trim())) return false
         if (
             rewardQuery.period !== '' &&
             rewardQuery.period !== null &&
@@ -585,16 +529,8 @@ const filteredRewardList = computed(() => {
                 String(row.user_id).includes(kw)
             if (!hit) return false
         }
-        if (
-            rewardQuery.start_time &&
-            row.create_time < rewardQuery.start_time
-        )
-            return false
-        if (
-            rewardQuery.end_time &&
-            row.create_time > rewardQuery.end_time
-        )
-            return false
+        if (rewardQuery.start_time && row.create_time < rewardQuery.start_time) return false
+        if (rewardQuery.end_time && row.create_time > rewardQuery.end_time) return false
         return true
     })
 })
@@ -612,21 +548,21 @@ const resetRewardPage = () => {
 const kpi = computed(() => {
     const todayPrefix = '2026-07-27'
     const monthPrefix = '2026-07'
-    let todayAmount = 0
-    let monthAmount = 0
+    let todayPoints = 0
+    let monthPoints = 0
     let totalPoints = 0
     let totalCount = 0
     mockRewardList.forEach((row) => {
         totalPoints += row.points
         totalCount += 1
         if (row.create_time.startsWith(monthPrefix)) {
-            monthAmount += row.amount
+            monthPoints += row.points
         }
         if (row.create_time.startsWith(todayPrefix)) {
-            todayAmount += row.amount
+            todayPoints += row.points
         }
     })
-    return { todayAmount, monthAmount, totalPoints, totalCount }
+    return { todayPoints, monthPoints, totalPoints, totalCount }
 })
 
 // ========== 导出 Excel（CSV + BOM） ==========
@@ -639,15 +575,7 @@ const exportReward = () => {
     }
     exporting.value = true
     try {
-        const headers = [
-            '用户ID',
-            '用户昵称',
-            'DM名称',
-            '所属门店',
-            '期数',
-            '打赏积分',
-            '打赏时间'
-        ]
+        const headers = ['用户ID', '用户昵称', 'DM名称', '所属门店', '期数', '打赏积分', '打赏时间']
         const lines = [headers.join(',')]
         rows.forEach((row) => {
             lines.push(
@@ -687,11 +615,11 @@ const ruleList = [
     },
     {
         rule: '卡片数据',
-        desc: '可根据门店名称、用户、DM 单项联动统计数据'
+        desc: '统计今日、本月及累计打赏积分与累计打赏笔数'
     },
     {
         rule: '数据筛选',
-        desc: '所属门店与 DM 及期数联动筛选'
+        desc: '支持按门店、DM 名称关键词及期数组合筛选'
     },
     {
         rule: '数据导出',
