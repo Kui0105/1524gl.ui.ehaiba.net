@@ -62,30 +62,30 @@
                     label="用户昵称"
                     prop="nickname"
                     min-width="120"
-                    align="right"
-                    header-align="right"
+                    align="left"
+                    header-align="left"
                 />
                 <el-table-column label="手机号" prop="mobile" min-width="120" align="left" header-align="left" />
                 <el-table-column
                     label="积分余额"
                     prop="integral"
                     min-width="100"
-                    align="right"
-                    header-align="right"
+                    align="left"
+                    header-align="left"
                 />
                 <el-table-column
                     label="累计打赏"
                     prop="total_reward"
                     min-width="100"
-                    align="right"
-                    header-align="right"
+                    align="left"
+                    header-align="left"
                 />
                 <el-table-column
                     label="累计充值"
                     prop="total_recharge"
                     min-width="110"
-                    align="right"
-                    header-align="right"
+                    align="left"
+                    header-align="left"
                 />
                 <el-table-column label="认证状态" min-width="90" align="left" header-align="left">
                     <template #default="{ row }">
@@ -111,8 +111,8 @@
                     label="注册时间"
                     prop="create_time"
                     min-width="150"
-                    align="right"
-                    header-align="right"
+                    align="left"
+                    header-align="left"
                 />
                 <el-table-column label="操作" min-width="140" align="left" header-align="left">
                     <template #default="{ row }">
