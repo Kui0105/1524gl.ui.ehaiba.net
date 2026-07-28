@@ -52,6 +52,81 @@ const injectVerifyMenu = (menus: any[]): boolean => {
     return false
 }
 
+// 前端兜底注入「门店管理」顶级栏目：位于「用户管理」下方，
+// 下含「门店统计」「门店列表」两个二级栏目。
+const injectStoreMenu = (menus: any[]): void => {
+    if (!Array.isArray(menus)) return
+    // 1. 找到「用户管理」顶级栏目（其 children 含 consumer/lists）
+    const userMgmtIndex = menus.findIndex(
+        (menu: any) =>
+            Array.isArray(menu.children) &&
+            menu.children.some(
+                (child: any) =>
+                    typeof child.component === 'string' &&
+                    child.component.includes('consumer/lists')
+            )
+    )
+    if (userMgmtIndex < 0) return
+    // 2. 防止重复注入
+    if (
+        menus.some(
+            (menu: any) =>
+                typeof menu.component === 'string' &&
+                menu.component.includes('store/statistics')
+        )
+    )
+        return
+    // 3. 构造「门店管理」顶级菜单 + 两个二级栏目
+    const storeMenu = {
+        id: 'frontend_store',
+        pid: 0,
+        name: '门店管理',
+        paths: 'store',
+        component: 'store/index',
+        type: MenuEnum.MENU,
+        is_show: 1,
+        is_cache: 0,
+        perms: '',
+        params: '',
+        icon: '',
+        selected: '',
+        children: [
+            {
+                id: 'frontend_store_statistics',
+                pid: 'frontend_store',
+                name: '门店统计',
+                paths: 'statistics',
+                component: 'store/statistics/index',
+                type: MenuEnum.MENU,
+                is_show: 1,
+                is_cache: 0,
+                perms: '',
+                params: '',
+                icon: '',
+                selected: '',
+                children: []
+            },
+            {
+                id: 'frontend_store_lists',
+                pid: 'frontend_store',
+                name: '门店列表',
+                paths: 'lists',
+                component: 'store/lists/index',
+                type: MenuEnum.MENU,
+                is_show: 1,
+                is_cache: 0,
+                perms: '',
+                params: '',
+                icon: '',
+                selected: '',
+                children: []
+            }
+        ]
+    }
+    // 4. 插入到「用户管理」之后（splice 会修改原数组，进而被 filterAsyncRoutes 读取）
+    menus.splice(userMgmtIndex + 1, 0, storeMenu)
+}
+
 export interface UserState {
     token: string
     userInfo: Record<string, any>
@@ -116,6 +191,8 @@ const useUserStore = defineStore({
                         this.perms = data.permissions
                         // 前端兜底注入「实名认证」栏目到用户管理下级
                         injectVerifyMenu(data.menu)
+                        // 前端兜底注入「门店管理」顶级栏目（位于用户管理下方）
+                        injectStoreMenu(data.menu)
                         this.routes = filterAsyncRoutes(data.menu)
                         resolve(data)
                     })
