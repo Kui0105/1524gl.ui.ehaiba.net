@@ -127,6 +127,87 @@ const injectStoreMenu = (menus: any[]): void => {
     menus.splice(userMgmtIndex + 1, 0, storeMenu)
 }
 
+// 前端兜底替换【财务管理】的二级栏目：充值配置 / 充值记录 / 打赏记录。
+// 后端 menu 中"财务管理"下原本含余额明细/退款记录等不再需要的二级菜单，
+// 这里直接覆盖其 children，让侧边栏展示为新的三个栏目。
+const injectFinanceMenu = (menus: any[]): void => {
+    if (!Array.isArray(menus)) return
+    // 兼容两种位置：
+    // 1) "财务管理"作为顶级菜单（含 finance 子项的菜单）
+    // 2) "财务管理"被嵌套在别的顶级菜单里
+    const findFinanceMenu = (list: any[]): any | null => {
+        for (const m of list) {
+            if (
+                Array.isArray(m.children) &&
+                m.children.some(
+                    (c: any) =>
+                        typeof c.component === 'string' &&
+                        (c.component.includes('finance/recharge_record') ||
+                            c.component.includes('finance/refund_record') ||
+                            c.component.includes('finance/balance_details'))
+                )
+            ) {
+                return m
+            }
+            if (Array.isArray(m.children)) {
+                const found = findFinanceMenu(m.children)
+                if (found) return found
+            }
+        }
+        return null
+    }
+    const financeMenu = findFinanceMenu(menus)
+    if (!financeMenu) return
+    // 覆盖 children：充值配置 / 充值记录 / 打赏记录
+    financeMenu.children = [
+        {
+            id: 'frontend_finance_recharge_config',
+            pid: financeMenu.id,
+            name: '充值配置',
+            paths: 'recharge_config',
+            component: 'finance/recharge_config/index',
+            type: MenuEnum.MENU,
+            is_show: 1,
+            is_cache: 0,
+            perms: '',
+            params: '',
+            icon: '',
+            selected: '',
+            children: []
+        },
+        {
+            id: 'frontend_finance_recharge_record',
+            pid: financeMenu.id,
+            name: '充值记录',
+            paths: 'recharge_record',
+            component: 'finance/recharge_record/index',
+            type: MenuEnum.MENU,
+            is_show: 1,
+            is_cache: 0,
+            perms: '',
+            params: '',
+            icon: '',
+            selected: '',
+            children: []
+        },
+        {
+            id: 'frontend_finance_reward_record',
+            pid: financeMenu.id,
+            name: '打赏记录',
+            paths: 'reward_record',
+            component: 'finance/reward_record/index',
+            type: MenuEnum.MENU,
+            is_show: 1,
+            is_cache: 0,
+            perms: '',
+            params: '',
+            icon: '',
+            selected: '',
+            children: []
+        }
+    ]
+}
+
 export interface UserState {
     token: string
     userInfo: Record<string, any>
@@ -193,6 +274,8 @@ const useUserStore = defineStore({
                         injectVerifyMenu(data.menu)
                         // 前端兜底注入「门店管理」顶级栏目（位于用户管理下方）
                         injectStoreMenu(data.menu)
+                        // 前端兜底替换【财务管理】二级栏目：充值配置/充值记录/打赏记录
+                        injectFinanceMenu(data.menu)
                         this.routes = filterAsyncRoutes(data.menu)
                         resolve(data)
                     })
