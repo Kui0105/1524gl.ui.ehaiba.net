@@ -71,12 +71,7 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column
-                    label="所在地区"
-                    min-width="160"
-                    align="left"
-                    header-align="left"
-                >
+                <el-table-column label="所在地区" min-width="160" align="left" header-align="left">
                     <template #default="{ row }">
                         {{ regionLabel(row.region) || '-' }}
                     </template>
@@ -116,7 +111,13 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column label="操作" min-width="180" align="left" header-align="left" fixed="right">
+                <el-table-column
+                    label="操作"
+                    min-width="180"
+                    align="left"
+                    header-align="left"
+                    fixed="right"
+                >
                     <template #default="{ row }">
                         <el-button type="primary" link @click="openEdit(row)">编辑</el-button>
                         <el-button
@@ -186,18 +187,18 @@
                         <el-button class="ml-2" @click="searchMap">搜索</el-button>
                     </div>
                     <div class="mt-2 w-full">
-                        <el-input
-                            v-model="form.coord"
-                            readonly
-                            placeholder="经纬度坐标"
-                        >
+                        <el-input v-model="form.coord" readonly placeholder="经纬度坐标">
                             <template #prepend>经度</template>
                             <template #append>
                                 {{ form.coord_lat || '-' }}
                             </template>
                         </el-input>
                         <div class="mt-2 text-xs text-gray-400">
-                            {{ form.coord_lng ? `经度 ${form.coord_lng}，纬度 ${form.coord_lat}` : '暂未定位' }}
+                            {{
+                                form.coord_lng
+                                    ? `经度 ${form.coord_lng}，纬度 ${form.coord_lat}`
+                                    : '暂未定位'
+                            }}
                         </div>
                     </div>
                 </el-form-item>
@@ -227,7 +228,9 @@
             <template #header>
                 <div class="flex items-center justify-between pr-4">
                     <span class="font-medium">管理员 — {{ currentStore?.name }}</span>
-                    <el-button type="primary" size="small" @click="openAddManager">新增管理员</el-button>
+                    <el-button type="primary" size="small" @click="openAddManager"
+                        >新增管理员</el-button
+                    >
                 </div>
             </template>
             <el-table :data="currentStore?.managers || []" border>
@@ -252,9 +255,17 @@
                         </el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="操作" min-width="180" align="left" header-align="left" fixed="right">
+                <el-table-column
+                    label="操作"
+                    min-width="180"
+                    align="left"
+                    header-align="left"
+                    fixed="right"
+                >
                     <template #default="{ row }">
-                        <el-button type="primary" link @click="openEditManager(row)">编辑</el-button>
+                        <el-button type="primary" link @click="openEditManager(row)"
+                            >编辑</el-button
+                        >
                         <el-button
                             :type="row.status === 1 ? 'danger' : 'success'"
                             link
@@ -284,7 +295,11 @@
                     <el-input v-model="managerForm.account" placeholder="登录账号" />
                 </el-form-item>
                 <el-form-item v-if="!managerIsEdit" label="密码" required>
-                    <el-input v-model="managerForm.password" type="password" placeholder="登录密码" />
+                    <el-input
+                        v-model="managerForm.password"
+                        type="password"
+                        placeholder="登录密码"
+                    />
                 </el-form-item>
                 <el-form-item label="状态">
                     <el-switch
@@ -355,9 +370,7 @@ const mockStoreList = reactive<any[]>([
         total_reward: '¥ 28,640.00',
         status: 1,
         create_time: '2026-05-08 14:21:50',
-        managers: [
-            { id: 7003, name: '李店长', account: 'lidianz', status: 1 }
-        ]
+        managers: [{ id: 7003, name: '李店长', account: 'lidianz', status: 1 }]
     },
     {
         id: 5003,
@@ -387,9 +400,7 @@ const mockStoreList = reactive<any[]>([
         total_reward: '¥ 21,420.00',
         status: 1,
         create_time: '2026-06-05 18:42:09',
-        managers: [
-            { id: 7004, name: '赵老板', account: 'zhaolb', status: 1 }
-        ]
+        managers: [{ id: 7004, name: '赵老板', account: 'zhaolb', status: 1 }]
     },
     {
         id: 5005,
@@ -404,9 +415,7 @@ const mockStoreList = reactive<any[]>([
         total_reward: '¥ 18,260.00',
         status: 1,
         create_time: '2026-06-18 11:30:14',
-        managers: [
-            { id: 7005, name: '陈店长', account: 'chendz', status: 1 }
-        ]
+        managers: [{ id: 7005, name: '陈店长', account: 'chendz', status: 1 }]
     }
 ])
 
@@ -436,15 +445,17 @@ const filteredStores = computed(() => {
     const kw = storeQuery.keyword.trim()
     const region = storeQuery.region
     const contact = storeQuery.contact.trim()
-    return mockStoreList.filter((s) => {
-        if (kw && !s.name.includes(kw)) return false
-        if (contact && !s.contact.includes(contact)) return false
-        if (Array.isArray(region) && region.length) {
-            const storeRegion = (s.region || []).join('/')
-            if (!storeRegion.startsWith(region.join('/'))) return false
-        }
-        return true
-    })
+    return mockStoreList
+        .filter((s) => {
+            if (kw && !s.name.includes(kw)) return false
+            if (contact && !s.contact.includes(contact)) return false
+            if (Array.isArray(region) && region.length) {
+                const storeRegion = (s.region || []).join('/')
+                if (!storeRegion.startsWith(region.join('/'))) return false
+            }
+            return true
+        })
+        .sort((a, b) => b.create_time.localeCompare(a.create_time))
 })
 
 // ========== 分页 ==========

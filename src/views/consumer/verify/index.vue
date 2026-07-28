@@ -33,9 +33,7 @@
                     />
                 </el-form-item>
                 <el-form-item>
-                    <el-button type="primary" @click="resetVerifyPage">
-                        查询
-                    </el-button>
+                    <el-button type="primary" @click="resetVerifyPage"> 查询 </el-button>
                     <el-button @click="resetVerifyParams">重置</el-button>
                 </el-form-item>
             </el-form>
@@ -48,11 +46,7 @@
                 <el-tab-pane label="审核通过" name="1" />
                 <el-tab-pane label="审核驳回" name="2" />
             </el-tabs>
-            <el-table
-                size="large"
-                v-loading="verifyPager.loading"
-                :data="verifyPager.lists"
-            >
+            <el-table size="large" v-loading="verifyPager.loading" :data="verifyPager.lists">
                 <el-table-column
                     label="用户昵称"
                     prop="nickname"
@@ -60,7 +54,13 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column label="手机号码" prop="mobile" min-width="120" align="left" header-align="left" />
+                <el-table-column
+                    label="手机号码"
+                    prop="mobile"
+                    min-width="120"
+                    align="left"
+                    header-align="left"
+                />
                 <el-table-column
                     label="真实姓名"
                     prop="real_name"
@@ -75,7 +75,13 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column label="微信号" prop="wechat" min-width="120" align="left" header-align="left" />
+                <el-table-column
+                    label="微信号"
+                    prop="wechat"
+                    min-width="120"
+                    align="left"
+                    header-align="left"
+                />
                 <el-table-column label="状态" min-width="100" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-tag :type="verifyStatusType(row.status)">
@@ -117,12 +123,7 @@
         </el-card>
 
         <!-- ================== 审核驳回弹窗 ================== -->
-        <el-dialog
-            v-model="rejectVisible"
-            title="审核驳回"
-            width="500px"
-            destroy-on-close
-        >
+        <el-dialog v-model="rejectVisible" title="审核驳回" width="500px" destroy-on-close>
             <el-form>
                 <el-form-item label="驳回原因" required>
                     <el-input
@@ -135,9 +136,7 @@
             </el-form>
             <template #footer>
                 <el-button @click="rejectVisible = false">取消</el-button>
-                <el-button type="primary" @click="submitReject">
-                    确认驳回
-                </el-button>
+                <el-button type="primary" @click="submitReject"> 确认驳回 </el-button>
             </template>
         </el-dialog>
     </div>
@@ -275,13 +274,10 @@ const filterAndPaginate = (list: any[], params: any) => {
                 (it.real_name && it.real_name.includes(keyword))
         )
     }
-    if (
-        params.status !== '' &&
-        params.status !== undefined &&
-        params.status !== null
-    ) {
+    if (params.status !== '' && params.status !== undefined && params.status !== null) {
         result = result.filter((it) => it.status === Number(params.status))
     }
+    result.sort((a, b) => b.create_time.localeCompare(a.create_time))
     const total = result.length
     const page = params.page_no || 1
     const size = params.page_size || 15
@@ -291,10 +287,7 @@ const filterAndPaginate = (list: any[], params: any) => {
 
 const fetchVerifyListMock = (params: any) =>
     new Promise((resolve) =>
-        setTimeout(
-            () => resolve(filterAndPaginate(mockVerifyList, params)),
-            150
-        )
+        setTimeout(() => resolve(filterAndPaginate(mockVerifyList, params)), 150)
     )
 
 // ========== 实名认证列表 ==========
@@ -342,9 +335,7 @@ const submitReject = () => {
         ElMessage.warning('请填写驳回原因')
         return
     }
-    const idx = mockVerifyList.findIndex(
-        (v) => v.id === rejectTarget.value.id
-    )
+    const idx = mockVerifyList.findIndex((v) => v.id === rejectTarget.value.id)
     if (idx >= 0) mockVerifyList[idx].status = 2
     ElMessage.success('已驳回该认证申请')
     rejectVisible.value = false
@@ -365,8 +356,7 @@ const approveVerify = (row: any) => {
 }
 
 // ========== 辅助函数 ==========
-const verifyStatusText = (status: number) =>
-    ['待审核', '审核通过', '审核驳回'][status] || '未知'
+const verifyStatusText = (status: number) => ['待审核', '审核通过', '审核驳回'][status] || '未知'
 
 const verifyStatusType = (status: number): 'warning' | 'success' | 'danger' | 'info' =>
     (['warning', 'success', 'danger'][status] as 'warning' | 'success' | 'danger') || 'info'

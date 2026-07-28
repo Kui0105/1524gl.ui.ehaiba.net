@@ -47,12 +47,14 @@
         </el-card>
 
         <el-card class="!border-none mt-4" shadow="never">
-            <el-table
-                size="large"
-                v-loading="userPager.loading"
-                :data="userPager.lists"
-            >
-                <el-table-column label="用户ID" prop="id" min-width="80" align="left" header-align="left" />
+            <el-table size="large" v-loading="userPager.loading" :data="userPager.lists">
+                <el-table-column
+                    label="用户ID"
+                    prop="id"
+                    min-width="80"
+                    align="left"
+                    header-align="left"
+                />
                 <el-table-column label="用户头像" min-width="80" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-avatar :src="row.avatar" :size="40" />
@@ -65,7 +67,13 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column label="手机号" prop="mobile" min-width="120" align="left" header-align="left" />
+                <el-table-column
+                    label="手机号"
+                    prop="mobile"
+                    min-width="120"
+                    align="left"
+                    header-align="left"
+                />
                 <el-table-column
                     label="积分余额"
                     prop="integral"
@@ -89,20 +97,14 @@
                 />
                 <el-table-column label="认证状态" min-width="90" align="left" header-align="left">
                     <template #default="{ row }">
-                        <el-tag
-                            :type="row.verify_status === 1 ? 'success' : 'info'"
-                        >
-                            {{
-                                row.verify_status === 1 ? '已认证' : '未认证'
-                            }}
+                        <el-tag :type="row.verify_status === 1 ? 'success' : 'info'">
+                            {{ row.verify_status === 1 ? '已认证' : '未认证' }}
                         </el-tag>
                     </template>
                 </el-table-column>
                 <el-table-column label="用户状态" min-width="90" align="left" header-align="left">
                     <template #default="{ row }">
-                        <el-tag
-                            :type="row.status === 1 ? 'success' : 'danger'"
-                        >
+                        <el-tag :type="row.status === 1 ? 'success' : 'danger'">
                             {{ row.status === 1 ? '启用' : '禁用' }}
                         </el-tag>
                     </template>
@@ -116,11 +118,7 @@
                 />
                 <el-table-column label="操作" min-width="140" align="left" header-align="left">
                     <template #default="{ row }">
-                        <el-button
-                            type="primary"
-                            link
-                            @click="openUserDetail(row)"
-                        >
+                        <el-button type="primary" link @click="openUserDetail(row)">
                             详情
                         </el-button>
                         <el-button
@@ -139,12 +137,7 @@
         </el-card>
 
         <!-- ================== 用户详情弹窗 ================== -->
-        <el-dialog
-            v-model="detailVisible"
-            title="用户详情"
-            width="960px"
-            destroy-on-close
-        >
+        <el-dialog v-model="detailVisible" title="用户详情" width="960px" destroy-on-close>
             <template v-if="currentUser">
                 <el-descriptions title="基本信息" :column="3" border>
                     <el-descriptions-item label="用户头像">
@@ -156,18 +149,18 @@
                     <el-descriptions-item label="手机号码">
                         {{ currentUser.mobile }}
                     </el-descriptions-item>
-                <el-descriptions-item label="积分余额">
-                    {{ currentUser.integral }}
-                    <el-button
-                        class="ml-2"
-                        type="primary"
-                        link
-                        size="small"
-                        @click="openDeduct"
-                    >
-                        扣减积分
-                    </el-button>
-                </el-descriptions-item>
+                    <el-descriptions-item label="积分余额">
+                        {{ currentUser.integral }}
+                        <el-button
+                            class="ml-2"
+                            type="primary"
+                            link
+                            size="small"
+                            @click="openDeduct"
+                        >
+                            扣减积分
+                        </el-button>
+                    </el-descriptions-item>
                     <el-descriptions-item label="累计打赏">
                         {{ currentUser.total_reward }}
                     </el-descriptions-item>
@@ -175,20 +168,13 @@
                         {{ currentUser.total_recharge }}
                     </el-descriptions-item>
                     <el-descriptions-item label="用户状态">
-                        <el-tag
-                            :type="currentUser.status === 1 ? 'success' : 'danger'"
-                        >
+                        <el-tag :type="currentUser.status === 1 ? 'success' : 'danger'">
                             {{ currentUser.status === 1 ? '启用' : '禁用' }}
                         </el-tag>
                     </el-descriptions-item>
                 </el-descriptions>
 
-                <el-descriptions
-                    class="mt-4"
-                    title="认证信息"
-                    :column="2"
-                    border
-                >
+                <el-descriptions class="mt-4" title="认证信息" :column="2" border>
                     <el-descriptions-item label="微信号">
                         {{ currentUser.wechat || '-' }}
                     </el-descriptions-item>
@@ -199,18 +185,8 @@
                         {{ currentUser.id_card || '-' }}
                     </el-descriptions-item>
                     <el-descriptions-item label="认证状态">
-                        <el-tag
-                            :type="
-                                currentUser.verify_status === 1
-                                    ? 'success'
-                                    : 'info'
-                            "
-                        >
-                            {{
-                                currentUser.verify_status === 1
-                                    ? '已认证'
-                                    : '未认证'
-                            }}
+                        <el-tag :type="currentUser.verify_status === 1 ? 'success' : 'info'">
+                            {{ currentUser.verify_status === 1 ? '已认证' : '未认证' }}
                         </el-tag>
                     </el-descriptions-item>
                 </el-descriptions>
@@ -237,11 +213,7 @@
                                 align="right"
                                 header-align="right"
                             />
-                            <el-table-column
-                                label="充值时间"
-                                prop="time"
-                                min-width="170"
-                            />
+                            <el-table-column label="充值时间" prop="time" min-width="170" />
                         </el-table>
                         <div class="flex justify-end mt-4">
                             <el-pagination
@@ -263,11 +235,7 @@
                                 align="center"
                                 header-align="center"
                             />
-                            <el-table-column
-                                label="DM 名称"
-                                prop="dm_name"
-                                min-width="170"
-                            />
+                            <el-table-column label="DM 名称" prop="dm_name" min-width="170" />
                             <el-table-column
                                 label="打赏积分"
                                 prop="points"
@@ -280,11 +248,7 @@
                                 align="right"
                                 header-align="right"
                             />
-                            <el-table-column
-                                label="打赏时间"
-                                prop="time"
-                                min-width="170"
-                            />
+                            <el-table-column label="打赏时间" prop="time" min-width="170" />
                         </el-table>
                         <div class="flex justify-end mt-4">
                             <el-pagination
@@ -302,12 +266,7 @@
         </el-dialog>
 
         <!-- ================== 扣减积分弹窗 ================== -->
-        <el-dialog
-            v-model="deductVisible"
-            title="扣减积分"
-            width="420px"
-            destroy-on-close
-        >
+        <el-dialog v-model="deductVisible" title="扣减积分" width="420px" destroy-on-close>
             <el-form label-width="80px">
                 <el-form-item label="当前积分">
                     <span class="text-base">{{ currentUser?.integral }}</span>
@@ -328,9 +287,7 @@
             </el-form>
             <template #footer>
                 <el-button @click="deductVisible = false">取消</el-button>
-                <el-button type="primary" @click="submitDeduct">
-                    确认扣减
-                </el-button>
+                <el-button type="primary" @click="submitDeduct"> 确认扣减 </el-button>
             </template>
         </el-dialog>
     </div>
@@ -554,17 +511,12 @@ const filterAndPaginate = (list: any[], params: any) => {
         params.verify_status !== undefined &&
         params.verify_status !== null
     ) {
-        result = result.filter(
-            (it) => it.verify_status === Number(params.verify_status)
-        )
+        result = result.filter((it) => it.verify_status === Number(params.verify_status))
     }
-    if (
-        params.status !== '' &&
-        params.status !== undefined &&
-        params.status !== null
-    ) {
+    if (params.status !== '' && params.status !== undefined && params.status !== null) {
         result = result.filter((it) => it.status === Number(params.status))
     }
+    result.sort((a, b) => b.create_time.localeCompare(a.create_time))
     const total = result.length
     const page = params.page_no || 1
     const size = params.page_size || 15
