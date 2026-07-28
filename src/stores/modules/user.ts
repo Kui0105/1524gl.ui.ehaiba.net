@@ -17,14 +17,16 @@ const injectVerifyMenu = (menus: any[]): boolean => {
         if (Array.isArray(menu.children)) {
             // 找到包含「用户列表」页面的父级（用户管理）。
             // 后端 component 可能带 /index 后缀，故用 includes 模糊匹配。
-            const isParent = menu.children.some((child: any) =>
-                typeof child.component === 'string' &&
-                child.component.includes('consumer/lists')
+            const isParent = menu.children.some(
+                (child: any) =>
+                    typeof child.component === 'string' &&
+                    child.component.includes('consumer/lists')
             )
             if (isParent) {
-                const exists = menu.children.some((child: any) =>
-                    typeof child.component === 'string' &&
-                    child.component.includes('consumer/verify')
+                const exists = menu.children.some(
+                    (child: any) =>
+                        typeof child.component === 'string' &&
+                        child.component.includes('consumer/verify')
                 )
                 if (!exists) {
                     menu.children.push({
@@ -71,8 +73,7 @@ const injectStoreMenu = (menus: any[]): void => {
     if (
         menus.some(
             (menu: any) =>
-                typeof menu.component === 'string' &&
-                menu.component.includes('store/statistics')
+                typeof menu.component === 'string' && menu.component.includes('store/statistics')
         )
     )
         return
@@ -208,6 +209,74 @@ const injectFinanceMenu = (menus: any[]): void => {
     ]
 }
 
+// 前端兜底注入「签到管理」顶级栏目：位于「财务管理」下方，
+// 下含「签到配置」「签到记录」两个二级栏目。
+const injectSigninMenu = (menus: any[]): void => {
+    if (!Array.isArray(menus)) return
+    // 防止重复注入
+    if (menus.some((m: any) => m.id === 'frontend_signin')) return
+    // 找到「财务管理」顶级菜单（其 children 含 finance 子项）
+    const financeIdx = menus.findIndex(
+        (m: any) =>
+            Array.isArray(m.children) &&
+            m.children.some(
+                (c: any) =>
+                    typeof c.component === 'string' &&
+                    (c.component.includes('finance/recharge_config') ||
+                        c.component.includes('finance/recharge_record') ||
+                        c.component.includes('finance/reward_record'))
+            )
+    )
+    if (financeIdx < 0) return
+    const signinMenu = {
+        id: 'frontend_signin',
+        pid: 0,
+        name: '签到管理',
+        paths: 'signin',
+        component: '',
+        type: MenuEnum.CATALOGUE,
+        is_show: 1,
+        is_cache: 0,
+        perms: '',
+        params: '',
+        icon: '',
+        selected: '',
+        children: [
+            {
+                id: 'frontend_signin_config',
+                pid: 'frontend_signin',
+                name: '签到配置',
+                paths: 'config',
+                component: 'signin/config/index',
+                type: MenuEnum.MENU,
+                is_show: 1,
+                is_cache: 0,
+                perms: '',
+                params: '',
+                icon: '',
+                selected: '',
+                children: []
+            },
+            {
+                id: 'frontend_signin_record',
+                pid: 'frontend_signin',
+                name: '签到记录',
+                paths: 'record',
+                component: 'signin/record/index',
+                type: MenuEnum.MENU,
+                is_show: 1,
+                is_cache: 0,
+                perms: '',
+                params: '',
+                icon: '',
+                selected: '',
+                children: []
+            }
+        ]
+    }
+    menus.splice(financeIdx + 1, 0, signinMenu)
+}
+
 export interface UserState {
     token: string
     userInfo: Record<string, any>
@@ -276,6 +345,8 @@ const useUserStore = defineStore({
                         injectStoreMenu(data.menu)
                         // 前端兜底替换【财务管理】二级栏目：充值配置/充值记录/打赏记录
                         injectFinanceMenu(data.menu)
+                        // 前端兜底注入「签到管理」顶级栏目到财务管理下方
+                        injectSigninMenu(data.menu)
                         this.routes = filterAsyncRoutes(data.menu)
                         resolve(data)
                     })
