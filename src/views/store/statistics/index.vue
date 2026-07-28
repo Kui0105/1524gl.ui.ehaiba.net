@@ -75,13 +75,32 @@
             <template #header>
                 <div class="flex items-center justify-between">
                     <span class="card-title">门店数据对比</span>
-                    <el-radio-group v-model="rankPeriod" size="small">
-                        <el-radio-button label="day">日</el-radio-button>
-                        <el-radio-button label="week">周</el-radio-button>
-                        <el-radio-button label="month">月</el-radio-button>
-                    </el-radio-group>
+                    <div class="flex items-center gap-2">
+                        <daterange-picker
+                            v-model:startTime="rankRange.start_time"
+                            v-model:endTime="rankRange.end_time"
+                            placeholder="筛选时间段"
+                        />
+                        <el-button
+                            type="primary"
+                            :loading="exporting"
+                            @click="exportStoreRank"
+                        >
+                            导出
+                        </el-button>
+                    </div>
                 </div>
             </template>
+            <div class="flex items-center justify-between mb-2">
+                <el-radio-group v-model="rankPeriod" size="small">
+                    <el-radio-button label="day">日</el-radio-button>
+                    <el-radio-button label="week">周</el-radio-button>
+                    <el-radio-button label="month">月</el-radio-button>
+                </el-radio-group>
+                <span class="text-sm text-gray-400">
+                    共 {{ filteredStoreRank.length }} 家门店
+                </span>
+            </div>
             <el-table size="large" :data="pagedStoreRank" v-loading="loading">
                 <el-table-column type="index" label="序号" width="80" align="left" header-align="left" />
                 <el-table-column label="门店名称" prop="name" min-width="160" align="left" header-align="left" />
@@ -106,7 +125,7 @@
                     align="left"
                     header-align="left"
                 />
-                <el-table-column label="操作" min-width="100" align="left" header-align="left" fixed="right">
+                <el-table-column label="操作" min-width="100" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-button type="primary" link @click="openDetail(row)">
                             查看明细
@@ -118,7 +137,7 @@
                 <el-pagination
                     v-model:current-page="pager.page"
                     :page-size="pager.size"
-                    :total="storeRank.length"
+                    :total="filteredStoreRank.length"
                     layout="total, prev, pager, next"
                     background
                     small
@@ -166,6 +185,8 @@
 <script lang="ts" setup name="storeStatistics">
 import { computed, reactive, ref } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import MockBarChart from './components/MockBarChart.vue'
 
 // ========== Mock 数据 ==========
@@ -201,6 +222,7 @@ const storeRank = ref<any[]>([
     {
         id: 1,
         name: '星辰咖啡 · 五道口店',
+        created_at: '2026-03-15',
         reward_points: 86420,
         reward_count: 328,
         dm_count: 8,
@@ -218,6 +240,7 @@ const storeRank = ref<any[]>([
     {
         id: 2,
         name: '云端音乐 · 国贸店',
+        created_at: '2026-05-20',
         reward_points: 72380,
         reward_count: 286,
         dm_count: 6,
@@ -234,6 +257,7 @@ const storeRank = ref<any[]>([
     {
         id: 3,
         name: '次元空间 · 中关村店',
+        created_at: '2026-01-10',
         reward_points: 64250,
         reward_count: 246,
         dm_count: 5,
@@ -249,6 +273,7 @@ const storeRank = ref<any[]>([
     {
         id: 4,
         name: '微醺酒馆 · 三里屯店',
+        created_at: '2026-06-01',
         reward_points: 58940,
         reward_count: 218,
         dm_count: 4,
@@ -261,6 +286,7 @@ const storeRank = ref<any[]>([
     {
         id: 5,
         name: '星空 KTV · 西直门店',
+        created_at: '2026-02-28',
         reward_points: 47820,
         reward_count: 192,
         dm_count: 4,
@@ -272,6 +298,12 @@ const storeRank = ref<any[]>([
 // ========== 顶部筛选 ==========
 const statQuery = reactive({
     keyword: '',
+    start_time: '',
+    end_time: ''
+})
+
+// 门店数据对比专属时间段筛选
+const rankRange = reactive({
     start_time: '',
     end_time: ''
 })
@@ -294,9 +326,22 @@ const refresh = () => {
 const pager = reactive({ page: 1, size: 20 })
 const loading = ref(false)
 
+// 按「门店名称关键词 + 时间段」过滤后的完整列表
+const filteredStoreRank = computed(() => {
+    const kw = (statQuery.keyword || '').trim()
+    const s = rankRange.start_time
+    const e = rankRange.end_time
+    return storeRank.value.filter((row: any) => {
+        if (kw && !row.name.includes(kw)) return false
+        if (s && row.created_at < s) return false
+        if (e && row.created_at > e) return false
+        return true
+    })
+})
+
 const pagedStoreRank = computed(() => {
     const start = (pager.page - 1) * pager.size
-    return storeRank.value.slice(start, start + pager.size)
+    return filteredStoreRank.value.slice(start, start + pager.size)
 })
 
 // ========== 查看明细 ==========
@@ -308,6 +353,49 @@ const openDetail = (row: any) => {
     detailStore.value = row
     detailTab.value = 'dm'
     detailVisible.value = true
+}
+
+// ========== 导出当前筛选结果（CSV） ==========
+const exporting = ref(false)
+
+const exportStoreRank = () => {
+    const rows = filteredStoreRank.value
+    if (!rows.length) {
+        ElMessage.warning('当前筛选条件下没有可导出的数据')
+        return
+    }
+    exporting.value = true
+    try {
+        const headers = ['序号', '门店名称', '打赏积分', '打赏笔数', 'DM总数', '入驻时间']
+        const lines = [headers.join(',')]
+        rows.forEach((row: any, idx: number) => {
+            lines.push(
+                [
+                    idx + 1,
+                    `"${row.name}"`,
+                    row.reward_points,
+                    row.reward_count,
+                    row.dm_count,
+                    row.created_at
+                ].join(',')
+            )
+        })
+        // 加 BOM 头，避免 Excel 打开中文乱码
+        const csv = '﻿' + lines.join('\r\n')
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        const stamp = new Date().toISOString().slice(0, 10)
+        a.href = url
+        a.download = `门店数据对比_${stamp}.csv`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
+        ElMessage.success(`已导出 ${rows.length} 家门店数据`)
+    } finally {
+        exporting.value = false
+    }
 }
 </script>
 
