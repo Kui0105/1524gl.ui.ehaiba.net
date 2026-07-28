@@ -57,20 +57,26 @@
                     label="用户昵称"
                     prop="nickname"
                     min-width="120"
+                    align="left"
+                    header-align="left"
                 />
-                <el-table-column label="手机号码" prop="mobile" min-width="120" />
+                <el-table-column label="手机号码" prop="mobile" min-width="120" align="left" header-align="left" />
                 <el-table-column
                     label="真实性名"
                     prop="real_name"
                     min-width="120"
+                    align="left"
+                    header-align="left"
                 />
                 <el-table-column
                     label="身份证号码"
                     prop="id_card"
                     min-width="180"
+                    align="left"
+                    header-align="left"
                 />
-                <el-table-column label="微信号" prop="wechat" min-width="120" />
-                <el-table-column label="状态" width="100" align="center" header-align="center">
+                <el-table-column label="微信号" prop="wechat" min-width="120" align="left" header-align="left" />
+                <el-table-column label="状态" min-width="100" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-tag :type="verifyStatusType(row.status)">
                             {{ verifyStatusText(row.status) }}
@@ -81,8 +87,10 @@
                     label="提交时间"
                     prop="create_time"
                     min-width="160"
+                    align="left"
+                    header-align="left"
                 />
-                <el-table-column label="操作" width="200" fixed="right" align="center" header-align="center">
+                <el-table-column label="操作" min-width="160" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-button
                             v-if="row.status === 0"
