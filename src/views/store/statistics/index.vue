@@ -154,7 +154,7 @@
         >
             <el-tabs v-model="detailTab">
                 <el-tab-pane label="DM 总排名" name="dm">
-                    <el-table :data="detailStore?.dm_rank || []" size="default" border>
+                    <el-table :data="pagedDmRank" size="default" border>
                         <el-table-column type="index" label="序号" width="80" align="center" header-align="center" />
                         <el-table-column label="DM 名称" prop="dm_name" min-width="200" align="left" header-align="left" />
                         <el-table-column
@@ -164,9 +164,19 @@
                             header-align="right"
                         />
                     </el-table>
+                    <div class="flex justify-end mt-3">
+                        <el-pagination
+                            v-model:current-page="detailDmPager.page"
+                            :page-size="detailDmPager.size"
+                            :total="detailStore?.dm_rank?.length || 0"
+                            layout="total, prev, pager, next"
+                            background
+                            small
+                        />
+                    </div>
                 </el-tab-pane>
                 <el-tab-pane label="用户打赏总排名" name="user">
-                    <el-table :data="detailStore?.user_rank || []" size="default" border>
+                    <el-table :data="pagedUserRank" size="default" border>
                         <el-table-column type="index" label="序号" width="80" align="center" header-align="center" />
                         <el-table-column label="用户 ID/昵称" prop="user" min-width="220" align="left" header-align="left" />
                         <el-table-column
@@ -176,6 +186,16 @@
                             header-align="right"
                         />
                     </el-table>
+                    <div class="flex justify-end mt-3">
+                        <el-pagination
+                            v-model:current-page="detailUserPager.page"
+                            :page-size="detailUserPager.size"
+                            :total="detailStore?.user_rank?.length || 0"
+                            layout="total, prev, pager, next"
+                            background
+                            small
+                        />
+                    </div>
                 </el-tab-pane>
             </el-tabs>
         </el-dialog>
@@ -349,9 +369,28 @@ const detailVisible = ref(false)
 const detailTab = ref<'dm' | 'user'>('dm')
 const detailStore = ref<any>(null)
 
+// 明细弹窗内两个排名列表各 10 条/页
+const detailDmPager = reactive({ page: 1, size: 10 })
+const detailUserPager = reactive({ page: 1, size: 10 })
+
+const pagedDmRank = computed(() => {
+    const list = detailStore.value?.dm_rank || []
+    const start = (detailDmPager.page - 1) * detailDmPager.size
+    return list.slice(start, start + detailDmPager.size)
+})
+
+const pagedUserRank = computed(() => {
+    const list = detailStore.value?.user_rank || []
+    const start = (detailUserPager.page - 1) * detailUserPager.size
+    return list.slice(start, start + detailUserPager.size)
+})
+
 const openDetail = (row: any) => {
     detailStore.value = row
     detailTab.value = 'dm'
+    // 每次打开重置两个分页到第一页
+    detailDmPager.page = 1
+    detailUserPager.page = 1
     detailVisible.value = true
 }
 
