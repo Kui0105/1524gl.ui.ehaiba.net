@@ -15,13 +15,16 @@ const injectVerifyMenu = (menus: any[]): boolean => {
     if (!Array.isArray(menus)) return false
     for (const menu of menus) {
         if (Array.isArray(menu.children)) {
-            // 找到包含「用户列表」页面的父级（用户管理）
-            const isParent = menu.children.some(
-                (child: any) => child.component === 'consumer/lists'
+            // 找到包含「用户列表」页面的父级（用户管理）。
+            // 后端 component 可能带 /index 后缀，故用 includes 模糊匹配。
+            const isParent = menu.children.some((child: any) =>
+                typeof child.component === 'string' &&
+                child.component.includes('consumer/lists')
             )
             if (isParent) {
-                const exists = menu.children.some(
-                    (child: any) => child.component === 'consumer/verify'
+                const exists = menu.children.some((child: any) =>
+                    typeof child.component === 'string' &&
+                    child.component.includes('consumer/verify')
                 )
                 if (!exists) {
                     menu.children.push({
@@ -29,7 +32,8 @@ const injectVerifyMenu = (menus: any[]): boolean => {
                         pid: menu.id,
                         name: '实名认证',
                         paths: 'verify',
-                        component: 'consumer/verify',
+                        // 必须写完整文件前缀，loadRouteView 按 `/${component}.vue` 匹配
+                        component: 'consumer/verify/index',
                         type: MenuEnum.MENU,
                         is_show: 1,
                         is_cache: 0,

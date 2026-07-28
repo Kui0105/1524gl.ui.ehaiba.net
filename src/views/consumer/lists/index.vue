@@ -52,8 +52,8 @@
                 v-loading="userPager.loading"
                 :data="userPager.lists"
             >
-                <el-table-column label="用户ID" prop="id" min-width="80" align="right" header-align="right" />
-                <el-table-column label="用户头像" min-width="80" align="right" header-align="right">
+                <el-table-column label="用户ID" prop="id" min-width="80" align="left" header-align="left" />
+                <el-table-column label="用户头像" min-width="80" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-avatar :src="row.avatar" :size="40" />
                     </template>
@@ -65,7 +65,7 @@
                     align="right"
                     header-align="right"
                 />
-                <el-table-column label="手机号" prop="mobile" min-width="120" align="right" header-align="right" />
+                <el-table-column label="手机号" prop="mobile" min-width="120" align="left" header-align="left" />
                 <el-table-column
                     label="积分余额"
                     prop="integral"
@@ -87,7 +87,7 @@
                     align="right"
                     header-align="right"
                 />
-                <el-table-column label="认证状态" min-width="90" align="right" header-align="right">
+                <el-table-column label="认证状态" min-width="90" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-tag
                             :type="row.verify_status === 1 ? 'success' : 'info'"
@@ -98,7 +98,7 @@
                         </el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="用户状态" min-width="90" align="right" header-align="right">
+                <el-table-column label="用户状态" min-width="90" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-tag
                             :type="row.status === 1 ? 'success' : 'danger'"
@@ -114,7 +114,7 @@
                     align="right"
                     header-align="right"
                 />
-                <el-table-column label="操作" min-width="140" align="right" header-align="right">
+                <el-table-column label="操作" min-width="140" align="left" header-align="left">
                     <template #default="{ row }">
                         <el-button
                             type="primary"
